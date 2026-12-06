@@ -5,16 +5,61 @@
       "label": "TaskFlow: ejecutar en Motorola",
       "type": "shell",
       "command": "flutter run",
-      "options": {"cwd":"${workspaceFolder}"},
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "problemMatcher": []
     },
     {
       "label": "TaskFlow: SQLite del móvil en vivo",
       "type": "shell",
       "command": "python3 scripts/watch_sqlite.py",
-      "options": {"cwd":"${workspaceFolder}"},
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "problemMatcher": [],
       "isBackground": true
+    },
+    {
+      "label": "TaskFlow Lab16: API de escritorio",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "backend/server.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "TaskFlow Lab16: USB API",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/connect_android_api.py"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "TaskFlow Lab16: Web",
+      "type": "process",
+      "command": "flutter",
+      "args": [
+        "run",
+        "-d",
+        "chrome",
+        "--web-port",
+        "8787"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     }
   ]
 }

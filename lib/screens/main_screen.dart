@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
+import '../cloud/cloud_controller.dart';
+import '../cloud/cloud_screen.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../services/api_service.dart';
@@ -13,15 +15,28 @@ import 'task_form_screen.dart';
 import 'task_detail_screen.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key, required this.provider, required this.api});
+  const MainScreen({
+    super.key,
+    required this.provider,
+    required this.api,
+    this.cloud,
+  });
   final TaskProvider provider;
   final ApiService api;
+  final CloudController? cloud;
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
+  late final CloudController _cloud = widget.cloud ?? CloudController();
+  @override
+  void initState() {
+    super.initState();
+    if (!_cloud.ready) _cloud.load();
+  }
+
   late final AnimationController _fade = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 220),
@@ -30,6 +45,7 @@ class _MainScreenState extends State<MainScreen>
   @override
   void dispose() {
     _fade.dispose();
+    if (widget.cloud == null) _cloud.dispose();
     super.dispose();
   }
 
@@ -85,7 +101,7 @@ class _MainScreenState extends State<MainScreen>
         HomeScreen(
           provider: provider,
           onCreate: _edit,
-          onImport: () => _switch(2),
+          onImport: () => _switch(4),
           onStatistics: () => _switch(3),
           onTasks: () => _switch(1),
           onOpen: _open,
@@ -103,6 +119,7 @@ class _MainScreenState extends State<MainScreen>
         ),
         ImportScreen(provider: provider, api: widget.api),
         StatisticsScreen(provider: provider),
+        CloudScreen(controller: _cloud),
       ];
       return Scaffold(
         appBar: AppBar(
@@ -125,6 +142,7 @@ class _MainScreenState extends State<MainScreen>
                     'Mis tareas',
                     'Importar tareas',
                     'Estadísticas',
+                    'Nube Lab 16',
                   ][_index],
                 ),
           actions: [
@@ -135,7 +153,7 @@ class _MainScreenState extends State<MainScreen>
                 builder: (context) => AlertDialog(
                   title: const Text('TaskFlow Pro'),
                   content: const Text(
-                    'Tus tareas se guardan en este dispositivo y funcionan sin internet.\n\nAndroid: SQLite · taskflow.db → tasks.\nWeb: almacenamiento del navegador independiente.\n\nLa API solo se consulta para importar tareas; tus cambios nunca se envían al servidor.',
+                    'Tareas locales: SQLite en Android; navegador en web. Funcionan sin internet.\n\nNube Lab 16: CRUD real por API REST. En la entrega usa la API de escritorio por USB (adb reverse). También admite RESTful API pública por HTTPS mediante configuración. Guarda una copia local; la edición remota necesita acceso al servidor.\n\nImportar: catálogo anterior de JSONPlaceholder. Datos independientes por dispositivo; vincula un ID para consultar la misma tarea de nube.',
                   ),
                   actions: [
                     TextButton(
@@ -218,6 +236,11 @@ class _MainScreenState extends State<MainScreen>
             NavigationDestination(
               icon: Icon(Icons.bar_chart_rounded),
               label: 'Estadísticas',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.cloud_outlined),
+              selectedIcon: Icon(Icons.cloud_rounded),
+              label: 'Nube',
             ),
           ],
         ),

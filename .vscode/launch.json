@@ -1,6 +1,12 @@
 {
   "version": "0.2.0",
   "configurations": [
-    {"name":"TaskFlow Pro · Android","request":"launch","type":"dart","program":"lib/main.dart"}
+    {
+      "name": "TaskFlow Pro · Android",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "preLaunchTask": "TaskFlow Lab16: USB API"
+    }
   ]
 }

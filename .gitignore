@@ -68,3 +68,5 @@ app.*.map.json
 # Configuración específica de la computadora
 android/local.properties
 __pycache__/
+
+/backend/data/

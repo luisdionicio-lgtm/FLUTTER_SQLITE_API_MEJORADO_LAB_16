@@ -22,14 +22,26 @@ class DatabaseHelper {
     return factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 1,
-        onCreate: (db, version) => db.execute('''CREATE TABLE tasks (
+        version: 2,
+        onCreate: (db, version) async {
+          await db.execute('''CREATE TABLE tasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL, description TEXT, due_date TEXT,
         category TEXT NOT NULL, priority TEXT NOT NULL,
         completed INTEGER NOT NULL DEFAULT 0,
         api_id INTEGER UNIQUE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-      )'''),
+      )''');
+          await db.execute(
+            'CREATE TABLE cloud_state (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)',
+          );
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute(
+              'CREATE TABLE cloud_state (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)',
+            );
+          }
+        },
       ),
     );
   }

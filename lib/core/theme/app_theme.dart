@@ -53,6 +53,7 @@ abstract final class AppTheme {
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: AppColors.secondary,
       indicatorColor: Color(0xFF003D67),
+      iconTheme: WidgetStatePropertyAll(IconThemeData(color: AppColors.text)),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     dividerColor: AppColors.border,

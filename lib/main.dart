@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'cloud/cloud_controller.dart';
+import 'widgets/web_preview.dart';
+
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -16,9 +21,10 @@ Future<void> main() async {
 }
 
 class TaskFlowApp extends StatefulWidget {
-  const TaskFlowApp({super.key, this.provider, this.api});
+  const TaskFlowApp({super.key, this.provider, this.api, this.cloud});
   final TaskProvider? provider;
   final ApiService? api;
+  final CloudController? cloud;
   @override
   State<TaskFlowApp> createState() => _TaskFlowAppState();
 }
@@ -53,7 +59,8 @@ class _TaskFlowAppState extends State<TaskFlowApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'TaskFlow Pro',
+    title: 'TaskFlow Pro Lab 16',
+    builder: (context, child) => kIsWeb ? WebPreview(child: child!) : child!,
     debugShowCheckedModeBanner: false,
     theme: AppTheme.dark,
     locale: const Locale('es'),
@@ -63,7 +70,7 @@ class _TaskFlowAppState extends State<TaskFlowApp> {
       duration: const Duration(milliseconds: 300),
       child: !_ready
           ? const _Splash()
-          : MainScreen(provider: _provider, api: _api),
+          : MainScreen(provider: _provider, api: _api, cloud: widget.cloud),
     ),
   );
 }

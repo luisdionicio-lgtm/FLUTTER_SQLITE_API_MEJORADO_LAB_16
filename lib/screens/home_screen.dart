@@ -39,7 +39,9 @@ class HomeScreen extends StatelessWidget {
         DateFormat('EEEE, d MMMM yyyy', 'es').format(DateTime.now()),
         style: const TextStyle(color: AppColors.blue, fontSize: 13),
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 20),
+      _CloudHero(onTap: onImport),
+      const SizedBox(height: 20),
       Row(
         children: [
           Expanded(
@@ -134,8 +136,8 @@ class HomeScreen extends StatelessWidget {
       ),
       _QuickAction(
         icon: Icons.cloud_download_outlined,
-        title: 'Importar desde API',
-        subtitle: 'Selecciona tareas de JSONPlaceholder',
+        title: 'Abrir nube Lab 16',
+        subtitle: 'Crea y actualiza tareas por API REST',
         onTap: onImport,
       ),
       _QuickAction(
@@ -213,11 +215,76 @@ class _QuickAction extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
       leading: Icon(icon, color: AppColors.blue),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(color: AppColors.muted, fontSize: 11),
+      ),
       trailing: const Icon(
         Icons.chevron_right,
         size: 20,
         color: AppColors.muted,
       ),
+    ),
+  );
+}
+
+class _CloudHero extends StatelessWidget {
+  const _CloudHero({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            'assets/branding/lab16_hero.png',
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.card),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xEB081629), Color(0x55081629)],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'NUEVO WORKSPACE / LAB 16',
+                style: TextStyle(
+                  color: Color(0xFF8DDCFF),
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Haz espacio para\ntu siguiente meta.',
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: onTap,
+                icon: const Icon(Icons.cloud_sync_rounded, size: 18),
+                label: const Text('Explorar nube'),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }
