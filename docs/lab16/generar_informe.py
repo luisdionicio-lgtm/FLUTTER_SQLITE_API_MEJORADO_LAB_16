@@ -83,6 +83,20 @@ def table(headers,rows,widths):
     trPr=t.rows[0]._tr.get_or_add_trPr();repeat=OxmlElement('w:tblHeader');trPr.append(repeat)
     return t
 
+def codeblock(text):
+    p=doc.add_paragraph()
+    p.paragraph_format.left_indent=Inches(.12)
+    p.paragraph_format.right_indent=Inches(.12)
+    p.paragraph_format.space_before=Pt(4)
+    p.paragraph_format.space_after=Pt(8)
+    p.paragraph_format.line_spacing=1.0
+    pPr=p._p.get_or_add_pPr()
+    shade=OxmlElement('w:shd');shade.set(qn('w:fill'),'F1F5F9');pPr.append(shade)
+    for i,line in enumerate(text.strip('\n').splitlines()):
+        if i:p.add_run().add_break()
+        r=p.add_run(line);r.font.name='Consolas';r.font.size=Pt(8.5);r.font.color.rgb=RGBColor(24,48,67)
+    return p
+
 # Se conserva el formato del informe anterior y se quita el borde de título de Word.
 for border in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr/w:bottom'): border.set(qn('w:val'),'nil')
 repo='https://github.com/luisdionicio-lgtm/FLUTTER_SQLITE_API_MEJORADO_LAB_16'
@@ -129,6 +143,82 @@ table(['Respuesta','Cuándo se recibe'],[('201 Created','POST guarda una tarea n
 para('La conexión HTTP sin cifrar se limita a loopback y al túnel USB autorizado. La alternativa pública usa HTTPS. El servidor de escritorio es una API para laboratorio; un despliegue público requiere autenticación y HTTPS.')
 
 para('La migración SQLite de versión 1 a 2 añade cloud_state sin borrar tasks. Cada registro de nube conserva un ID de texto. La fecha se guarda en data.due_date con formato ISO 8601. Los métodos se encuentran en lib/cloud/cloud_api.dart; el guardado, en lib/cloud/cloud_store.dart.')
+
+page('La llamada a la API paso a paso','Esta sección describe qué hace Flutter en una operación real. La app usa el cliente HTTP del paquete http, convierte la tarea a JSON y envía la solicitud al servidor. No se trata solo de una pantalla que simula un CRUD.')
+table(['Paso','Qué ocurre'],[
+('1. Elegir base URL','CloudApi lee TASKFLOW_API_URL. Si no se define, usa http://127.0.0.1:8788. La URL pública se selecciona al compilar o ejecutar con --dart-define.'),
+('2. Preparar petición','CloudApi crea una petición HTTP, agrega Accept: application/json y, para POST/PUT, Content-Type: application/json.'),
+('3. Enviar y esperar','El cliente envía método, ruta y cuerpo. Espera hasta 20 segundos; registra método, ruta, código, duración y respuesta.'),
+('4. Validar respuesta','Comprueba el rango 2xx, decodifica JSON y verifica que los campos formen una CloudTask válida.'),
+('5. Actualizar estado','CloudController solo añade o reemplaza la tarea después de confirmar la respuesta del servidor.'),
+('6. Guardar copia','CloudStore persiste tarea e historial en cloud_state de SQLite Android, o en SharedPreferences en web; luego actualiza la pantalla.')],[1.55,5.55])
+wide('40_vscode_peticion_https','En VS Code: CloudApi selecciona la URL, arma los encabezados, impone timeout y registra la respuesta HTTP.')
+codeblock('''# URL predeterminada de entrega (servidor local)
+http://127.0.0.1:8788
+
+# Ejecutar apuntando a la opción pública HTTPS
+flutter run -d ID_DEL_ANDROID \\
+  --dart-define=TASKFLOW_API_URL=https://api.restful-api.dev''')
+
+page('Qué envía y qué recibe cada operación','El prefijo común es /objects. POST crea y recibe el ID asignado; GET consulta ese ID; PUT reemplaza sus datos; DELETE elimina el registro. El modelo CloudTask serializa el título como name y los demás campos bajo data.')
+codeblock('''POST /objects
+Content-Type: application/json
+
+{
+  "name": "Navidad 25 de diciembre",
+  "data": {
+    "project": "taskflow_lab16",
+    "description": "Organizar cena y regalos",
+    "category": "Personal",
+    "priority": "Alta",
+    "completed": false,
+    "due_date": "2026-12-25T00:00:00.000"
+  }
+}''')
+codeblock('''HTTP/1.0 201 Created
+Content-Type: application/json
+
+{
+  "id": "8ecc864743e7454bbd6f7c0d473cf680",
+  "name": "Navidad 25 de diciembre",
+  "data": { "project": "taskflow_lab16", "completed": false,
+             "due_date": "2026-12-25T00:00:00.000" }
+}''')
+table(['Acción en la app','Solicitud enviada','Respuesta esperada'],[
+('Guardar tarea nueva','POST /objects + JSON completo','201 Created + JSON con ID'),
+('Actualizar listado','GET /objects?id=ID1&id=ID2','200 OK + lista JSON'),
+('Abrir/verificar tarea','GET /objects/{id}','200 OK + JSON de la tarea'),
+('Editar o completar','PUT /objects/{id} + JSON actualizado','200 OK + JSON actualizado'),
+('Eliminar confirmada','DELETE /objects/{id}','200 OK; después GET devuelve 404')],[1.55,2.8,2.75])
+para('La API pública puede responder 200 también al crear; el cliente acepta cualquier código 2xx y procesa el JSON. El servidor de entrega devuelve 201 para POST y 200 para GET, PUT y DELETE. En ambos casos, el ID es la referencia que se guarda localmente y se puede vincular desde otro dispositivo.')
+
+page('De la respuesta HTTP a SQLite','La API remota y la base del teléfono son dos almacenamientos distintos. El servidor confirma su operación y guarda el registro en su propio archivo SQLite. Después, Flutter conserva una copia local para mostrar las tareas vinculadas aunque cierre la app o pierda conectividad.')
+table(['Lugar','Datos y uso'],[
+('Servidor de escritorio','backend/server.py persiste el objeto remoto en backend/data/lab16.db. Para Android, adb reverse redirige el puerto 8788 por USB.'),
+('Motorola','taskflow.db, tabla cloud_state, id = 2: JSON de las tareas vinculadas, trazas HTTP y última sincronización.'),
+('Web','SharedPreferences del navegador conserva la copia de nube y las trazas para el mismo origen local.'),
+('SQLite anterior','La tabla tasks mantiene el CRUD local previo. La migración v1 → v2 añade cloud_state sin borrar esa tabla.')],[1.55,5.55])
+wide('44_vscode_sqlite_tareas_nube','VS Code muestra la copia del SQLite del Motorola: ID remoto, título, estado y JSON que quedaron guardados.')
+para('Importante: VS Code abre una copia de la base obtenida por USB para inspección; editar ese archivo no cambia la base del teléfono. Las consultas están en docs/lab16/consultas.sql. Los cambios locales de nube se guardan después de confirmar HTTP, no antes. Si falla la API, se conserva la copia que ya existía.')
+
+page('Conectividad, errores y evidencia de cuota','En la configuración de entrega, la web y el Motorola llaman a la API del escritorio. El Motorola usa loopback a través de adb reverse y USB. Por eso el servidor local puede responder incluso sin internet, pero requiere que la computadora y el túnel sigan activos.')
+codeblock('''# Terminal 1: iniciar el servicio REST en la computadora
+python3 backend/server.py
+
+# Terminal 2: conectar el puerto del teléfono al de la computadora
+adb reverse tcp:8788 tcp:8788
+
+# Comprobar disponibilidad
+curl http://127.0.0.1:8788/health''')
+table(['Caso','Comportamiento de la app'],[
+('201/200','Decodifica el JSON, actualiza la copia SQLite/navegador y la vista.'),
+('404','Indica que el ID ya no existe; conserva el resto de la copia local.'),
+('429 o mensaje daily request limit','Explica que se alcanzó el límite diario y conserva la copia.'),
+('5xx, timeout o sin conexión','Muestra un error controlado. No reintenta escrituras automáticamente; se recomienda consultar antes de repetir.'),
+('Sin internet, API local','Funciona si backend y USB están activos. El CRUD local SQLite no depende de la API.'),
+('Sin internet, API pública','No se puede llamar; esa opción necesita Wi-Fi o datos móviles.')],[1.85,5.25])
+para('La API RESTful API pública se probó como alternativa y devolvió HTTP 405 con el mensaje de cuota diaria agotada. Las capturas web 20–36 registran la verificación pública antes del límite; las capturas 50–59 y el recorrido del Motorola registran el CRUD completo contra el servidor local de entrega. Por eso las pruebas repetibles no dependen de la cuota pública.')
+para('Archivos para revisar el flujo: lib/cloud/cloud_api.dart construye las llamadas; lib/cloud/cloud_controller.dart coordina éxito y error; lib/cloud/cloud_task.dart serializa el JSON; lib/cloud/cloud_store.dart guarda la copia; backend/server.py recibe y persiste los cambios. En docs/lab16/resultados_motorola.json constan métodos, rutas, códigos y duración de la ejecución.')
 
 page('4 Inicio y workspace en Motorola','La app se ejecuta en el Motorola conectado por USB. Inicio conserva las tareas locales; Nube muestra sus propios contadores y operaciones remotas, separados de los datos anteriores.')
 pair('01_motorola_inicio_lab16','02_motorola_workspace','Izquierda: inicio mejorado. Derecha: workspace de nube ejecutado en el teléfono.','El nuevo banner abre Nube Lab 16, nombre del workspace de API. El banner indica API de escritorio. Nueva en nube envía POST; Actualizar hace GET de los IDs vinculados. El servidor debe seguir activo y, en Android, el USB conectado.')
