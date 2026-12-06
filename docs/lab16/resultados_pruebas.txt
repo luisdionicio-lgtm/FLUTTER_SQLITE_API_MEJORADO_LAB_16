@@ -1,0 +1,35 @@
+TASKFLOW PRO MEJORADO LAB 16
+Resultados reales del 5 de diciembre de 2026
+
+ENTORNO
+Flutter 3.47.5 / Dart 3.13.4 / Android SDK 36
+Motorola Edge 50 Fusion / Android 16
+flutter doctor: Flutter, Android, Chrome y red aprobados.
+CocoaPods pendiente solo para iOS/macOS, fuera del alcance.
+
+ANÁLISIS
+flutter analyze: No issues found!
+
+PRUEBAS LOCALES
+flutter test: 23 pruebas aprobadas; All tests passed!
+Backend REST SQLite: Ran 6 tests; OK.
+Incluye CRUD, errores, CORS, parámetros SQL y persistencia.
+
+MOTOROLA REAL
+Recorrido completo con capturas: All tests passed!
+POST 201 / GET 200 / PUT 200 / DELETE 200 / GET posterior 404.
+Copia SQLite reabierta y 5 tareas locales conservadas.
+Sin internet: All tests passed!
+API de escritorio accesible por USB; CRUD SQLite operativo.
+Conectividad restaurada al finalizar.
+
+WEB INTERACTIVA
+CRUD manual completo confirmado con respuestas HTTP reales.
+POST 201 / GET 200 / PUT 200 / DELETE 200 / GET posterior 404.
+Vincula por ID Navidad y cine creados desde el Motorola.
+
+API DE ENTREGA
+http://127.0.0.1:8788/objects
+Servidor: backend/server.py; SQLite: backend/data/lab16.db
+API pública adicional: https://api.restful-api.dev/objects
+Cuota pública agotada durante pruebas; escritorio sin esa cuota.

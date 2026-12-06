@@ -1,0 +1,23 @@
+{
+  "fecha": "2026-12-05",
+  "entorno": "Chrome, Flutter web en marco de celular interactivo",
+  "metodo": "Prueba manual con controles reales de la aplicación",
+  "api": "http://127.0.0.1:8788",
+  "temporal_id": "c0be179d663f49dc90d89ffd8bf940ac",
+  "resultados": {
+    "POST": 201,
+    "PUT": 200,
+    "GET_despues_de_editar": 200,
+    "DELETE": 200,
+    "GET_despues_de_eliminar": 404,
+    "vincular_navidad_motorola": 200,
+    "vincular_cine_motorola": 200,
+    "persistencia_tras_recarga": true,
+    "busqueda_cine": true
+  },
+  "ids_compartidos": [
+    "8ecc864743e7454bbd6f7c0d473cf680",
+    "681443383a064e9ebd327e340bd7b266"
+  ],
+  "capturas": "50_web_local_formulario_post.png a 59_web_local_persistencia_recarga.png"
+}

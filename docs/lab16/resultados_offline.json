@@ -1,0 +1,11 @@
+{
+  "offline": {
+    "cache_count": 2,
+    "cache_preserved": true,
+    "sqlite_crud": true,
+    "local_before": 5,
+    "local_after": 5,
+    "error": null,
+    "desktop_api_without_internet": true
+  }
+}

@@ -1,215 +1,197 @@
-# TaskFlow Pro
+# TaskFlow Pro mejorado Lab 16
 
-Gestor de tareas Flutter para Android, con SQLite local y consumo de la API REST
-pública de JSONPlaceholder. Actualiza el proyecto original de Semana 13.
+Aplicación Flutter para organizar tareas locales y realizar un **CRUD real con una API REST de escritorio y una opción de API pública en la nube**. Funciona en Android y en web, donde se presenta dentro de un marco de celular interactivo. Conserva las tareas del laboratorio anterior y añade un workspace de nube, fechas, filtros, historial HTTP e imágenes referenciales generadas con IA.
 
-## Cómo funciona cada pantalla
+[Repositorio](https://github.com/luisdionicio-lgtm/FLUTTER_SQLITE_API_MEJORADO_LAB_16) · [API pública de referencia](https://restful-api.dev/) · [Evidencias Lab 16](docs/lab16/README.md)
 
-| Pantalla | Acción y respuesta de la app |
-| --- | --- |
-| Inicio | Lee las tareas locales y muestra totales, progreso y próximos vencimientos. Los indicadores se actualizan después de guardar un cambio. |
-| Mis tareas | Lista los registros de SQLite. La búsqueda y los filtros muestran las coincidencias; completar una tarea actualiza su estado y las estadísticas. |
-| Nueva tarea y edición | Valida el título y guarda título, descripción, categoría, prioridad y fecha opcional. Al guardar, vuelve a consultar SQLite y muestra la información actualizada. |
-| Detalle | Muestra los datos guardados y permite editar, completar o eliminar. Eliminar pide confirmación y retira el registro de la base y la lista. |
-| Importar | Al pulsar Consultar API, ejecuta `GET https://jsonplaceholder.typicode.com/todos`. Con HTTP 200 convierte el JSON en tareas; guarda solo las seleccionadas y evita duplicados por `api_id`. Si no hay conexión, muestra un error y permite reintentar. |
-| Estadísticas | Calcula los totales, el progreso y la actividad a partir de las tareas locales. |
+## API de entrega sin cuota diaria
 
-El recorrido de datos es **pantalla → ApiService → respuesta JSON → Task.fromApi → selección → SQLite → actualización de la interfaz**. Las tareas creadas manualmente se guardan directamente en SQLite. El CRUD funciona sin internet; consultar tareas nuevas de la API requiere conexión. En Android la base es SQLite; en web los datos se guardan en el navegador y son independientes del celular.
+La configuración predeterminada utiliza **la API REST de escritorio incluida en `backend/server.py`**, con SQLite persistente en la computadora. Web y Motorola llaman al mismo servidor, con operaciones HTTP reales. Se añadió después de verificar que la API pública RESTful API limita su uso a 50 peticiones diarias y bloqueó pruebas repetidas. La aplicación conserva también su adaptador compatible con ese servicio público.
 
-El código está en `lib/services/api_service.dart` (petición y errores), `lib/models/task.dart` (conversión JSON), `lib/database/database_helper.dart` (base y CRUD) y `lib/providers/task_provider.dart` (actualización del estado).
-
-## Funciones
-
-- Inicio con saludo, fecha, totales, progreso y próximos vencimientos.
-- Crear, consultar, editar, completar y eliminar tareas sin internet.
-- Búsqueda por título y filtros combinables por estado, categoría y prioridad.
-- Formulario con validación, fecha, hora, descripción y confirmación al descartar.
-- Consulta HTTP GET, selección individual/múltiple e importación de tareas.
-- Prevención de importaciones duplicadas mediante `api_id UNIQUE`.
-- Estadísticas calculadas con los registros reales, sin datos precargados.
-- Tema oscuro Material 3, paleta azul de la referencia, paisaje de montañas e icono generado con IA.
-- Cambios reflejados en la interfaz después de completar cada operación SQLite.
-
-La importación consulta [JSONPlaceholder](https://jsonplaceholder.typicode.com/).
-La API no proporciona categorías ni vencimiento: se asigna categoría Otros,
-prioridad Media y fecha opcional. Se conserva el estado recibido y todo puede
-editarse localmente. No se envían creaciones, cambios ni eliminaciones al servidor.
-
-## Requisitos
-
-Flutter compatible con Dart 3.13.4 o posterior, Android SDK, Java 17 y un teléfono
-con depuración USB. El proyecto se verificó con Flutter 3.47.5 y un Motorola Edge
-50 Fusion con Android 16. Las dependencias exactas están en `pubspec.lock`.
+En tres terminales:
 
 ```sh
+# 1. Servidor de escritorio, solo loopback
+python3 backend/server.py
+
+# 2. Motorola conectado y autorizado
+adb reverse tcp:8788 tcp:8788
+flutter run -d ID_DEL_ANDROID
+
+# 3. Web, con el origen permitido por CORS
+flutter run -d chrome --web-port 8787
+```
+
+API principal: `http://127.0.0.1:8788/objects`; estado: `http://127.0.0.1:8788/health`. En Android, `127.0.0.1:8788` se redirige por USB a la computadora mediante `adb reverse`; no es la dirección pública del teléfono. El túnel debe recrearse al reconectar o reiniciar ADB. El backend y el USB son necesarios para la API de escritorio; el CRUD SQLite local sigue disponible cuando no están.
+
+Para usar la opción pública por Wi-Fi o datos móviles, sin el servidor de escritorio:
+
+```sh
+flutter run -d ID_DEL_ANDROID --dart-define=TASKFLOW_API_URL=https://api.restful-api.dev
+# O en navegador:
+flutter run -d chrome --web-port 8787 --dart-define=TASKFLOW_API_URL=https://api.restful-api.dev
+```
+
+Cada opción mantiene su copia por separado: `cloud_state.id = 2` para escritorio e `id = 1` para pública, con claves independientes en web. Los IDs no se mezclan entre servidores. La etiqueta Nube identifica el workspace de API; el banner y el pie indican si se usa escritorio o API pública.
+
+[Descargar informe Word de Lab 16](docs/lab16/Informe_TaskFlow_Pro_Mejorado_Lab16.docx)
+
+## Qué hace cada pantalla
+
+| Pantalla | Funcionamiento y respuesta |
+| --- | --- |
+| Inicio | Muestra fecha, progreso y tareas locales. El banner abre Nube Lab 16. |
+| Mis tareas | CRUD local, búsqueda y filtros por estado, categoría y prioridad. Funciona sin internet. |
+| Nube | Crea tareas en el servidor, lista los IDs vinculados, busca y filtra. Cada guardado espera la respuesta HTTP y después actualiza la copia local. |
+| Nueva tarea en nube y edición | Valida título, descripción, categoría, prioridad y fecha opcional. Usa POST para crear y PUT para editar. Bloquea pulsaciones repetidas durante la petición. |
+| Detalle de nube | Muestra el ID remoto, permite copiarlo y volver a verificarlo mediante GET. Vincular ID permite consultar la misma tarea desde otro dispositivo. |
+| Eliminar en nube | Solicita confirmación. Solo retira la copia local cuando DELETE tiene éxito. |
+| Actividad de la API | Guarda método, ruta, código HTTP, tiempo y respuesta JSON de las últimas 25 peticiones. Tocar un registro abre el detalle. |
+| Importar | Conserva la función anterior de lectura de JSONPlaceholder; sus importaciones son locales y no pertenecen al CRUD nuevo. |
+| Estadísticas | Calcula progreso y actividad de las tareas locales. Los contadores de nube aparecen por separado en Nube. |
+
+Los ejemplos incluyen **Ir al cine a ver Avengers: Doomsday** (fecha por confirmar) y **Navidad 25 de diciembre de 2026**. Las ilustraciones son referenciales y generadas con IA; no son afiches oficiales ni pruebas de ejecución.
+
+## API elegida y CRUD
+
+Base de entrega: `http://127.0.0.1:8788`. Su contrato es compatible con la API pública de referencia `https://api.restful-api.dev`, consultada en su documentación oficial. Ambos permiten POST, GET, PUT y DELETE; el backend incluido garantiza persistencia SQLite entre reinicios sin depender de la cuota del proveedor.
+
+| Operación | Método y ruta | Comprobación |
+| --- | --- | --- |
+| Crear | `POST /objects` | El servidor devuelve un ID opaco de texto y la tarea creada. |
+| Consultar | `GET /objects/{id}` | Recupera la tarea guardada; también verifica cambios. |
+| Listar vinculadas | `GET /objects?id=ID1&id=ID2` | Consulta únicamente los IDs guardados en este dispositivo. |
+| Editar o completar | `PUT /objects/{id}` | Envía el objeto completo y recibe su versión actualizada. |
+| Eliminar | `DELETE /objects/{id}` | Elimina la tarea remota; un GET posterior devuelve 404. |
+
+El backend incluido devuelve **201 al crear**, **200 al consultar, editar o eliminar** y **404 al consultar un ID eliminado**. En las comprobaciones adicionales de la API pública, el proveedor devolvió HTTP 200 también en POST. La app acepta respuestas 2xx y contempla cuerpo vacío.
+
+Ejemplo del cuerpo enviado, sin credenciales:
+
+```json
+{
+  "name": "Navidad 25 de diciembre",
+  "data": {
+    "project": "taskflow_lab16",
+    "description": "Organizar cena y regalos",
+    "category": "Personal",
+    "priority": "Alta",
+    "completed": false,
+    "due_date": "2026-12-25T00:00:00.000"
+  }
+}
+```
+
+La API pública es un entorno de demostración, sin autenticación ni aislamiento por usuario: **usar solo datos de prueba**. El marcador `project` identifica el formato de las tareas; no es un control de acceso. El proveedor indica 50 peticiones diarias en su modalidad pública y puede limpiar datos. La aplicación trata HTTP 404, 429, errores del servidor, timeout y fallos de red. No sustituye un backend privado para producción. No requiere claves ni desactiva validaciones TLS.
+
+## Arquitectura y archivos principales
+
+```text
+Pantalla → CloudController → CloudApi → HTTP local → API de escritorio
+                                    → HTTPS → opción pública
+                    ↓ respuesta confirmada
+                 CloudStore
+          Android: SQLite / web: navegador
+```
+
+- `backend/server.py`: rutas HTTP reales, validación de JSON, consultas SQL parametrizadas, CORS restringido al origen local y almacenamiento SQLite.
+- `lib/cloud/cloud_api.dart`: métodos create, read, readMany, update y delete; JSON, timeout y errores HTTP.
+- `lib/cloud/cloud_controller.dart`: estado observable, bloqueo de operaciones y actualización de la copia después de la confirmación remota.
+- `lib/cloud/cloud_task.dart`: modelo, serialización y fecha ISO 8601; valida el formato Lab 16.
+- `lib/cloud/cloud_store.dart`: copia de tareas y trazas en SQLite o almacenamiento del navegador.
+- `lib/cloud/cloud_screen.dart`: formulario, listado, detalle, búsqueda, filtros, confirmación de eliminación e historial.
+- `lib/database/database_helper.dart`: SQLite `taskflow.db`; migración de versión 1 a 2 que añade `cloud_state` sin borrar `tasks`.
+- `lib/widgets/web_preview.dart`: marco de celular en pantallas web amplias. En pantallas pequeñas muestra la app directamente. Es Flutter web, no un emulador Android.
+- `lib/services/api_service.dart`: lectura antigua de JSONPlaceholder, separada del CRUD nuevo.
+
+La tabla `tasks` mantiene el CRUD local anterior. `cloud_state` guarda un documento JSON con `tasks`, `traces` y `last_sync`; cada tarea de nube conserva su ID remoto. En web se usa `shared_preferences`. No hay cuentas, notificaciones programadas, sincronización automática ni cola de escrituras offline. Para ver cambios hechos desde otro dispositivo hay que vincular el ID y pulsar **Actualizar**. La API de escritorio puede seguir funcionando sin internet mientras el USB y el servidor estén activos.
+
+Si falla una operación remota, la copia guardada permanece. Las escrituras no se reintentan automáticamente: ante un timeout se debe consultar antes de repetir, porque el servidor podría haber procesado la petición. La lectura local funciona sin conexión; crear, editar o borrar **en la API** necesita el servidor y, en la opción pública, internet.
+
+## Instalación de Flutter y requisitos
+
+Instalar Flutter desde su [guía oficial](https://docs.flutter.dev/install), Git, Android Studio con Android SDK y Java 17. En VS Code instalar las extensiones oficiales Flutter y Dart. Este proyecto se verificó con **Flutter 3.47.5 y Dart 3.13.4**, y con un Motorola Edge 50 Fusion, Android 16. `pubspec.lock` fija las dependencias usadas.
+
+```sh
+git clone https://github.com/luisdionicio-lgtm/FLUTTER_SQLITE_API_MEJORADO_LAB_16.git
+cd FLUTTER_SQLITE_API_MEJORADO_LAB_16
 flutter doctor
 flutter pub get
 flutter devices
 ```
 
-## Instalación desde el repositorio
+Resolver los avisos de `flutter doctor` correspondientes al destino que se va a usar. Si Android solicita licencias del SDK, revisarlas mediante `flutter doctor --android-licenses`.
 
-Instalar Git, Flutter, Android SDK y Java 17. Después, descargar el proyecto y sus dependencias:
+### Ejecutar en Motorola o emulador Android
+
+Activar Opciones de desarrollador y Depuración USB. Conectar un cable de datos, desbloquear el teléfono y aceptar su autorización RSA. Seleccionar el dispositivo en VS Code y pulsar F5, o ejecutar:
 
 ```sh
-git clone https://github.com/luisdionicio-lgtm/FLUTTER_SQLITE_API.git
-cd FLUTTER_SQLITE_API
-flutter doctor
-flutter pub get
-flutter devices
 flutter run -d ID_DEL_ANDROID
 ```
 
-Reemplazar `ID_DEL_ANDROID` por el identificador mostrado en `flutter devices`. El teléfono debe estar desbloqueado, conectado por USB y autorizado para depuración. La base se crea automáticamente al abrir la app; no requiere instalar un servidor ni configurar claves API.
+Un emulador Android aparece también en `flutter devices`. La opción pública utiliza HTTPS y funciona con Wi-Fi o datos móviles. La configuración de entrega utiliza el servidor de escritorio por USB; iniciar `backend/server.py` y ejecutar `adb reverse` antes de abrir la app. HTTP está autorizado en Android únicamente para loopback; el resto del tráfico mantiene la protección predeterminada.
 
-Para instalar un APK de demostración en el teléfono conectado:
+Para actualizar la app instalada conservando sus datos:
 
 ```sh
 flutter build apk --debug
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-Abrir **TaskFlow Pro** desde el teléfono. `-r` actualiza la instalación existente conservando sus datos. Desinstalar la app borra su almacenamiento local.
+El identificador Android se mantiene en `com.example.app_13`. No desinstalar si se quieren conservar los datos locales. La firma release actual es de desarrollo; publicar en Google Play requiere una firma propia fuera de Git.
 
-## Ejecutar desde Visual Studio Code
-
-1. Abrir esta carpeta como proyecto en VS Code e instalar las extensiones Flutter y Dart.
-2. Activar Opciones de desarrollador y Depuración USB en Android.
-3. Conectar el teléfono con un cable que transfiera datos y aceptar la autorización RSA.
-4. Seleccionar el teléfono en la barra de dispositivos de Flutter y pulsar F5.
-
-También se puede ejecutar desde la terminal, reemplazando el ID por el mostrado
-por `flutter devices`:
+### Ejecutar en web y abrir el mockup interactivo
 
 ```sh
-flutter run -d ID_DEL_ANDROID
+flutter run -d chrome --web-port 8787
 ```
 
-La tarea de VS Code **TaskFlow: ejecutar en Motorola** permite iniciar Flutter.
-El modo debug facilita inspeccionar la base con `run-as`; el teléfono puede seguir
-usando datos móviles para la API. El CRUD funciona sin Wi-Fi, datos móviles ni USB.
+O construir y servir la versión de entrega:
 
-## SQLite del teléfono en VS Code
+```sh
+flutter build web --no-web-resources-cdn
+python3 -m http.server 8787 --bind 127.0.0.1 --directory build/web
+```
 
-La app Android crea `taskflow.db`, tabla `tasks`, dentro de su almacenamiento privado.
-No se recrea al iniciar. Los campos son `id`, `title`, `description`, `due_date`,
-`category`, `priority`, `completed`, `api_id`, `created_at` y `updated_at`.
-Las fechas se guardan en ISO 8601 y `completed` como 0 o 1.
+Abrir `http://127.0.0.1:8787`. El servidor permite CORS para `http://127.0.0.1:8787` y `http://localhost:8787`; la web llama directamente a la API de escritorio. La opción pública permite CORS y utiliza HTTPS. El puerto y origen del navegador determinan su almacenamiento local: usar el mismo origen para conservar la demostración entre recargas.
 
-Para consultar la base del teléfono con tu extensión SQLite:
+## Consultar SQLite del Motorola en VS Code
+
+Con la app debug instalada y el teléfono autorizado:
 
 ```sh
 python3 scripts/watch_sqlite.py
 ```
 
-Si hay más de un dispositivo:
+Abrir `database_export/taskflow.db` con la extensión SQLite y refrescar el visor después de un cambio. El script actualiza la **copia por USB** aproximadamente cada dos segundos. No envía ediciones de VS Code al celular y no depende de internet. Consultas de Lab 16: `docs/lab16/consultas.sql`. También está disponible la tarea de VS Code **TaskFlow: SQLite del móvil en vivo**.
+
+## Pruebas y evidencias
 
 ```sh
-python3 scripts/watch_sqlite.py --device ID_DEL_ANDROID
-```
-
-Abrir `database_export/taskflow.db` y seleccionar `tasks`. El script consulta el
-móvil por USB aproximadamente cada dos segundos y actualiza la copia cuando hay
-cambios. Usa una copia temporal con los archivos auxiliares de SQLite, comprueba
-su integridad y realiza un backup SQLite hacia el archivo local. Si la base está
-ocupada o el teléfono se desconecta, reintenta.
-
-La tarea **TaskFlow: SQLite del móvil en vivo** inicia este seguimiento desde
-Terminal → Ejecutar tarea. Pulsa Actualizar en tu extensión si el visor conserva
-resultados anteriores. La copia es para consulta: editarla en VS Code no modifica
-el móvil. El flujo es teléfono → computadora; no es sincronización bidireccional.
-No se necesita internet para copiar la base.
-
-Para obtener una sola captura:
-
-```sh
-python3 scripts/watch_sqlite.py --once
-```
-
-`database_export/` está excluido de Git para proteger tus datos. El código original
-se conserva localmente en `backups/semana13/`; `notes.db` pertenece a la aplicación
-anterior y no se importa automáticamente como tareas.
-
-## Pruebas
-
-```sh
+python3 -m unittest discover -s backend -p 'test_*.py'
 flutter analyze
 flutter test
-flutter test integration_test/taskflow_test.dart -d ID_DEL_ANDROID --no-uninstall
+flutter drive --no-pub --keep-app-running -d ID_DEL_ANDROID --driver=test_driver/evidence_driver.dart --target=integration_test/lab16_evidence_test.dart
 ```
 
-- `test/`: CRUD con SQLite real mediante FFI, persistencia, restricciones, estadísticas,
-  doble pulsación, servicio HTTP, fallos/timeout y flujos de interfaz.
-- `integration_test/taskflow_test.dart`: SQLite del Android, API real, importación,
-  edición y eliminación de tarea importada, cierre/reapertura de la base.
-- `integration_test/full_mobile_test.dart`: interfaz en el Android, validación,
-  creación, búsqueda, cambio de estado, edición, confirmación de eliminación,
-  importación múltiple desde la API real y tratamiento de errores simulados.
-- `integration_test/offline_test.dart`: ejecutar con Wi-Fi y datos desactivados;
-  verifica error de conexión real y CRUD SQLite con persistencia.
+El recorrido con capturas utiliza el servidor API real seleccionado y la base real de la app; añade ejemplos de demostración y elimina solo sus registros temporales. Usa `--keep-app-running` para que Flutter Drive no desinstale la app. En pruebas Android con `flutter test`, usar `--no-uninstall`.
 
-Para probar la interfaz y la API **con datos móviles**, conectar un solo Android,
-activar sus datos y ejecutar:
+Las pruebas locales separan el cliente HTTP mediante inyección y respuestas controladas para comprobar casos de error sin gastar la cuota. Las pruebas del Motorola y la validación manual web realizan peticiones reales. Véanse los comandos, resultados, capturas completas e informe en [docs/lab16](docs/lab16/README.md). El informe anterior se mantiene en [docs/evidencias](docs/evidencias/README.md).
+
+## Recursos y privacidad del repositorio
+
+`assets/branding/` contiene el icono y las ilustraciones de IA; su descripción y prompts están documentados allí. No se publican bases del teléfono, copias de seguridad, registros privados de depuración, tokens, `.env`, claves de firma ni compilaciones. Las capturas publicadas muestran únicamente el proyecto y sus datos de demostración.
+
+
+## Seguridad y alcance del backend de escritorio
+
+El servidor escucha en `127.0.0.1`, no en todas las interfaces. No se expone a internet. Permite los orígenes web locales indicados, valida el cuerpo JSON (máximo 16 KB), usa UUIDs y parámetros SQL, y guarda la base en `backend/data/lab16.db`, excluida de Git. El HTTP de loopback viaja por el túnel USB en Android. No hay cuentas ni autenticación multiusuario: es una API de laboratorio para el escritorio autorizado, no un despliegue público de producción. No cambiar a `0.0.0.0` sin añadir autenticación, HTTPS y una política de acceso.
+
+Prueba sin internet en Motorola:
 
 ```sh
-python3 scripts/run_mobile_tests.py
+python3 scripts/run_lab16_evidence.py --device ID_DEL_ANDROID --mode offline
 ```
 
-Ese script apaga temporalmente Wi-Fi y restaura su estado anterior al terminar;
-no modifica los datos móviles. Las pruebas de interfaz usan una base temporal de
-SQLite para no mezclar registros de prueba con tus tareas. La prueba de importación
-y persistencia limpia únicamente los registros que crea.
-
-### Verificación realizada el 25 de noviembre de 2026
-
-Se ejecutaron análisis estático, nueve pruebas locales, pruebas de SQLite/API real
-en el Motorola, prueba de CRUD sin conexión con Wi-Fi y datos apagados y pruebas
-nativas de interfaz/API con datos móviles. Ver el resultado de cada comando al
-repetir la verificación: no se requiere internet para el CRUD, pero sí para las
-pruebas que consultan la API real.
-
-## Generar APK
-
-```sh
-flutter build apk --debug
-flutter build apk --release
-```
-
-Resultados en `build/app/outputs/flutter-apk/`. El APK debug permite la demostración
-y el visor SQLite por USB. La configuración release usa actualmente la firma de
-desarrollo; para publicar en Google Play hay que configurar una clave propia fuera
-del repositorio. Ningún APK contiene datos personales de la base del teléfono.
-
-## Versión web
-
-```sh
-flutter run -d chrome
-flutter build web --no-web-resources-cdn
-```
-
-Servir `build/web` con un servidor HTTP. En web se conserva el CRUD usando el
-almacenamiento local del navegador mediante shared_preferences. SQLite con sqflite
-se usa en Android. Los datos web son independientes de los del teléfono; no hay
-sincronización por red ni cuentas de usuario.
-
-## Organización
-
-`lib/core` contiene tema y colores; `models`, el modelo Task; `database`, la conexión
-y CRUD; `services`, el cliente REST; `repositories`, el acceso a datos; `providers`,
-el estado con ChangeNotifier; `screens`, las vistas; `widgets`, componentes comunes.
-`assets/branding` incluye el icono original de IA y su prompt.
-
-## Datos y configuración privada
-
-No se guardan claves API ni credenciales en el código. No se usa Firebase ni un
-servidor propio. La base permanece en el dispositivo; las consultas a la API no
-transmiten tus tareas. Están excluidos de Git bases de datos, copias del teléfono,
-`.env`, claves de firma, `local.properties`, cachés y compilaciones.
-
-## Evidencias académicas
-
-El [documento Word con capturas completas](docs/evidencias/Evidencias_TaskFlow_Pro_Motorola.docx) y las capturas seleccionadas están en `docs/evidencias/`. El recorrido se ejecutó en el Motorola real con su conexión móvil. Los guiones `integration_test/evidence_test.dart` y `integration_test/offline_evidence_test.dart` generan capturas con `test_driver/evidence_driver.dart` mediante `flutter drive`. El recorrido académico escribe las tareas solicitadas en la base real, por lo que debe ejecutarse únicamente para esa demostración.
-
-Se utiliza `--no-uninstall` al ejecutar `flutter test` en Android para conservar la aplicación y sus datos al terminar. El visor SQLite sigue siendo una copia por USB, no una sincronización hacia la base del teléfono.
-
-En los recorridos con `flutter drive` se utiliza `--keep-app-running` para evitar desinstalar la app y perder sus datos al finalizar.
+El script restaura Wi-Fi, datos y modo avión al terminar. En modo escritorio, la API continúa accesible por USB aun sin internet; la prueba verifica esta respuesta y el CRUD SQLite local. La API pública necesita internet y muestra el error correspondiente. Para repetir el recorrido completo en el servidor local: `--mode online`.

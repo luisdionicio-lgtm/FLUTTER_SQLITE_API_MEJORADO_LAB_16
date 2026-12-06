@@ -1,0 +1,95 @@
+{
+  "lab16": {
+    "api": "http://127.0.0.1:8788",
+    "remote_id": "681443383a064e9ebd327e340bd7b266",
+    "christmas_id": "8ecc864743e7454bbd6f7c0d473cf680",
+    "christmas_date": "2026-12-25T00:00:00.000",
+    "temporary_deleted": "b444675b5bc34f388a527a2cbfe1804c",
+    "delete_status": 200,
+    "get_after_delete": 404,
+    "cache_persistent": true,
+    "local_tasks_preserved": 5,
+    "trace": [
+      {
+        "method": "GET",
+        "path": "/objects/8ecc864743e7454bbd6f7c0d473cf680",
+        "status": 200,
+        "elapsed_ms": 13,
+        "at": "2026-12-05T22:45:43.194338",
+        "response": "{\"name\": \"Navidad 25 de diciembre\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Organizar cena, regalos y reunión familiar para el 25 de diciembre de 2026.\", \"category\": \"Personal\", \"priority\": \"Alta\", \"completed\": false, \"due_date\": \"2026-12-25T00:00:00.000\"}, \"id\": \"8ecc864743e7454bbd6f7c0d473cf680\", \"createdAt\": \"2026-12-06T03:45:45.012207+00:00\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/objects",
+        "status": 201,
+        "elapsed_ms": 14,
+        "at": "2026-12-05T22:45:43.171592",
+        "response": "{\"name\": \"Navidad 25 de diciembre\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Organizar cena, regalos y reunión familiar para el 25 de diciembre de 2026.\", \"category\": \"Personal\", \"priority\": \"Alta\", \"completed\": false, \"due_date\": \"2026-12-25T00:00:00.000\"}, \"id\": \"8ecc864743e7454bbd6f7c0d473cf680\", \"createdAt\": \"2026-12-06T03:45:45.012207+00:00\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/objects?id=681443383a064e9ebd327e340bd7b266",
+        "status": 200,
+        "elapsed_ms": 7,
+        "at": "2026-12-05T22:45:42.774365",
+        "response": "[{\"name\": \"Ir al cine a ver Avengers: Doomsday\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Actualizado desde Motorola: POST, GET, PUT y DELETE reales; copia local SQLite verificada.\", \"category\": \"Estudio\", \"priority\": \"Alta\", \"completed\": true, \"due_date\": null}, \"id\": \"681443383a064e9ebd327e340bd7b266\", \"updatedAt\": \"2026-12-06T03:45:40.056900+00:00\"}]"
+      },
+      {
+        "method": "DELETE",
+        "path": "/objects/b444675b5bc34f388a527a2cbfe1804c",
+        "status": 200,
+        "elapsed_ms": 127,
+        "at": "2026-12-05T22:45:41.847584",
+        "response": "{\"message\": \"Object with id = b444675b5bc34f388a527a2cbfe1804c has been deleted.\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/objects",
+        "status": 201,
+        "elapsed_ms": 19,
+        "at": "2026-12-05T22:45:39.248048",
+        "response": "{\"name\": \"Prueba temporal de eliminación Lab16\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Registro creado para verificar DELETE; se retira al finalizar.\", \"category\": \"Estudio\", \"priority\": \"Media\", \"completed\": false, \"due_date\": null}, \"id\": \"b444675b5bc34f388a527a2cbfe1804c\", \"createdAt\": \"2026-12-06T03:45:41.087915+00:00\"}"
+      },
+      {
+        "method": "PUT",
+        "path": "/objects/681443383a064e9ebd327e340bd7b266",
+        "status": 200,
+        "elapsed_ms": 16,
+        "at": "2026-12-05T22:45:38.218227",
+        "response": "{\"name\": \"Ir al cine a ver Avengers: Doomsday\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Actualizado desde Motorola: POST, GET, PUT y DELETE reales; copia local SQLite verificada.\", \"category\": \"Estudio\", \"priority\": \"Alta\", \"completed\": true, \"due_date\": null}, \"id\": \"681443383a064e9ebd327e340bd7b266\", \"updatedAt\": \"2026-12-06T03:45:40.056900+00:00\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/objects/681443383a064e9ebd327e340bd7b266",
+        "status": 200,
+        "elapsed_ms": 10,
+        "at": "2026-12-05T22:45:36.283182",
+        "response": "{\"name\": \"Ir al cine a ver Avengers: Doomsday\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Actualizado desde Motorola: POST, GET, PUT y DELETE reales; copia local SQLite verificada.\", \"category\": \"Estudio\", \"priority\": \"Alta\", \"completed\": false, \"due_date\": null}, \"id\": \"681443383a064e9ebd327e340bd7b266\", \"updatedAt\": \"2026-12-06T03:45:37.369287+00:00\"}"
+      },
+      {
+        "method": "PUT",
+        "path": "/objects/681443383a064e9ebd327e340bd7b266",
+        "status": 200,
+        "elapsed_ms": 17,
+        "at": "2026-12-05T22:45:35.530747",
+        "response": "{\"name\": \"Ir al cine a ver Avengers: Doomsday\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Actualizado desde Motorola: POST, GET, PUT y DELETE reales; copia local SQLite verificada.\", \"category\": \"Estudio\", \"priority\": \"Alta\", \"completed\": false, \"due_date\": null}, \"id\": \"681443383a064e9ebd327e340bd7b266\", \"updatedAt\": \"2026-12-06T03:45:37.369287+00:00\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/objects/681443383a064e9ebd327e340bd7b266",
+        "status": 200,
+        "elapsed_ms": 9,
+        "at": "2026-12-05T22:45:31.473016",
+        "response": "{\"name\": \"Ir al cine a ver Avengers: Doomsday\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Plan personal de demostración. Elegir función y comprar entradas; fecha por confirmar.\", \"category\": \"Estudio\", \"priority\": \"Alta\", \"completed\": false, \"due_date\": null}, \"id\": \"681443383a064e9ebd327e340bd7b266\", \"createdAt\": \"2026-12-06T03:45:31.848357+00:00\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/objects",
+        "status": 201,
+        "elapsed_ms": 155,
+        "at": "2026-12-05T22:45:30.040621",
+        "response": "{\"name\": \"Ir al cine a ver Avengers: Doomsday\", \"data\": {\"project\": \"taskflow_lab16\", \"description\": \"Plan personal de demostración. Elegir función y comprar entradas; fecha por confirmar.\", \"category\": \"Estudio\", \"priority\": \"Alta\", \"completed\": false, \"due_date\": null}, \"id\": \"681443383a064e9ebd327e340bd7b266\", \"createdAt\": \"2026-12-06T03:45:31.848357+00:00\"}"
+      }
+    ]
+  }
+}
